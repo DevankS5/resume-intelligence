@@ -34,9 +34,9 @@ All fixtures are synthetic; no candidate data is in the repository.
 | Evidence verification on real output | Verified: 999/999 quotes found in source; scoring quotes 22 to 300+ chars |
 | Top-of-ranking spot check | Verified: LCA top 4 are LCA professionals (27 to 57 verified months); UI/UX top 4 are UI/UX designers |
 | Production deploy | Verified: https://resume-intelligence-pearl.vercel.app, security headers present |
-| Unauthenticated access | Verified: pages redirect to sign-in, API returns 401 |
+| Unauthenticated access | Verified on 2026-11-09: pages redirected to sign-in, API returned 401. **Superseded 2026-11-11:** sign-in removed for open demo access (PR #2), so pages and API now load without a session |
 | Anonymous key against tables, views, RPC | Verified: permission denied (42501) on all; storage listing empty; no public object URL |
-| Signed-in HR session in Chrome | Verified: overview, LCA result sheet, candidate evidence view render real data |
+| Signed-in HR session in Chrome | Verified on 2026-11-09: overview, LCA result sheet, candidate evidence view render real data (sign-in no longer exists on the demo) |
 | Original-document route | Verified: real candidate gets a signed redirect; unknown or malformed ids return 404 |
 
 ### Findings

@@ -42,9 +42,11 @@ npm run admin:create-user -- reviewer@example.com HR_REVIEWER
 
 The password prints once. Share it out of band. In Supabase Auth settings, disable public sign-ups so accounts exist only through this script.
 
+The current demo deployment has sign-in removed, so accounts are only needed once authentication is restored (README, "Restoring authentication").
+
 ## 5. Vercel
 
-Import the GitHub repository, framework preset Next.js, set the environment variables above, deploy. Then in Supabase Auth → URL configuration add the Vercel domain as Site URL. Verify from a clean browser session: sign-in required, rankings load, original download works, upload processes.
+Import the GitHub repository, framework preset Next.js, set the environment variables above, deploy. Then in Supabase Auth → URL configuration add the Vercel domain as Site URL. Verify from a clean browser session: rankings load, original download works, upload processes, and (with authentication restored) pages require sign-in.
 
 ## 6. Deleting candidate data
 

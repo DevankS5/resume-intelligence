@@ -8,13 +8,9 @@ A language model reads each resume and quotes it; deterministic, versioned code 
 
 **https://resume-intelligence-pearl.vercel.app**
 
-Reviewer login (read-only HR reviewer role, provided for assessing this assignment):
+No sign-in is needed. Open the link and the overview loads.
 
-| Email | Password |
-|---|---|
-| `admin@123` | `tadr-hhoSulTy5Gb` |
-
-The data behind it is the assignment's anonymized resume set. This account can view candidates and record reviews; it cannot import data, change rubrics or reach storage directly. These credentials are published by the project owner's choice for evaluation and will be rotated afterwards.
+**Demo access is open on purpose.** The sign-in page and route guard were removed (PR #2) so reviewers can assess the prototype without credentials. Every visitor acts as an admin: they can view rankings and evidence, download originals, upload a resume and record reviews. The data is the assignment's anonymized resume set. Before real candidate data goes in, authentication comes back on: see [Restoring authentication](#restoring-authentication).
 
 ## What it does
 
@@ -23,14 +19,14 @@ The data behind it is the assignment's anonymized resume set. This account can v
 - **AI output cleaned by code.** Schema validation, quote verification against the source, tool-alias canonicalisation (OpenLCA never counts as GaBi/SimaPro), month-precise overlap-merged experience, skills-list keyword capping, prompt-injection flagging. Raw model output is kept beside the cleaned profile.
 - **Data integrity in the database.** Composite foreign keys make cross-candidate assignment structurally impossible; SHA-256 dedupe, idempotent jobs with atomic leases, one transaction per result, immutable assessment and ranking history.
 - **Live upload.** A new DOCX or text PDF goes through the identical pipeline and both rankings refresh.
-- **Private by default.** Supabase Auth, RLS on every table, private storage with 60-second signed URLs, service-role key server-only, logs without resume text.
+- **Locked-down data layer.** RLS on every table denies the public anon key, storage is private with 60-second signed URLs, the service-role key stays server-only, and logs never contain resume text. On this demo deployment the app itself is open (no sign-in), so access control currently rests on the server, not on user sessions.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   HR[HR reviewer] --> WEB[Next.js app on Vercel]
-  WEB -->|session, RLS| DB[(Supabase Postgres)]
+  WEB -->|service role, server-only| DB[(Supabase Postgres)]
   WEB -->|signed upload / download| ST[(Private storage)]
   WEB -->|after response| RUN[runJob]
   CLI[Batch import CLI] --> RUN
@@ -65,7 +61,6 @@ cp .env.example .env.local      # fill the Supabase and Gemini values
 npm test                        # unit + integration tests
 npm run inspect:dataset         # WF-01: inspect the dataset folder
 npm run import:batch            # import and score the 47 resumes
-npm run admin:create-user -- you@example.com HR_REVIEWER
 npm run dev                     # http://localhost:3000
 ```
 
@@ -83,3 +78,11 @@ npm run dev                     # http://localhost:3000
 | [DEPLOYMENT_GUIDE](docs/DEPLOYMENT_GUIDE.md) | Supabase, environment, accounts, Vercel |
 
 Resume files are restricted data and are never committed.
+
+## Restoring authentication
+
+The V1 build shipped with Supabase Auth, HR roles (`ADMIN`, `HR_REVIEWER`) and a route guard; the demo removed only the app-side pieces. The database tables, RLS policies and the `admin:create-user` script are unchanged. To turn it back on:
+
+1. Revert the two auth-removal commits: `git revert f0d230b 5c91524` (sign-in page, route guard, sign-out; session-scoped server client and `currentHrUser`).
+2. Create accounts with `npm run admin:create-user -- reviewer@example.com HR_REVIEWER` and disable public sign-ups in Supabase Auth.
+3. Verify from a clean browser session that pages redirect to sign-in and the API returns 401.
